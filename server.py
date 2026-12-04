@@ -9,8 +9,9 @@ if hashlib.sha256(ART).hexdigest()!='988b539d8e456f89ee5502620d12b17f0bffc603e4a
 ART_URL='assets/867404911cd1.webp'
 ART_VERSION='paper-v4-988b539d'
 
-LOGO="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 96 96\" role=\"img\" aria-label=\"Butyokfalva\"><path fill=\"#291b3b\" d=\"M7 9 88 5 92 87 8 92 4 22Z\"/><path fill=\"#ffda50\" d=\"m13 14 67-4 7 73-73 4-4-67Z\"/><path fill=\"#442b78\" d=\"M18 45 47 22 78 43 73 47 73 75 23 77 23 48Z\"/><path fill=\"#b81766\" d=\"m13 43 34-28 37 26-6 7-31-23-28 25Z\"/><path fill=\"#fff3d4\" fill-rule=\"evenodd\" d=\"M36 40h13c9 0 14 4 14 10 0 5-2 7-6 9 5 2 8 5 8 10 0 7-5 11-15 11H36zm9 8v8h5c4 0 5-2 5-4s-2-4-5-4zm0 15v9h6c4 0 6-2 6-5s-2-4-6-4z\"/><path fill=\"#291b3b\" d=\"M65 19 75 17 75 31 65 25Z\"/></svg>".encode('utf-8')
-LOGO_HEAD="<link rel=\"icon\" type=\"image/svg+xml\" href=\"/assets/butyok-logo.svg?v=1\"><link rel=\"apple-touch-icon\" href=\"/assets/butyok-logo.svg?v=1\"><style>.wordmark.bf-branded{display:inline-grid!important;grid-template-columns:auto auto;align-items:center;gap:8px;white-space:nowrap;line-height:1}.wordmark.bf-branded .bf-logo{display:block;width:1.75em;height:1.75em;max-width:none;object-fit:contain;filter:drop-shadow(1px 2px 0 #291b3b33)}.wordmark.bf-branded .bf-word{color:inherit;display:block}.age-card .wordmark.bf-branded{justify-content:center}.wordmark.bf-branded .bf-word small{white-space:normal}@media(max-width:540px){.wordmark.bf-branded{gap:5px}.wordmark.bf-branded .bf-logo{width:1.45em;height:1.45em}}</style>".encode('utf-8')
+LOGO=base64.b64decode(pathlib.Path(__file__).with_name('icon.webp.b64').read_text(),validate=True)
+if hashlib.sha256(LOGO).hexdigest()!='64de79eec6de4b8bef66d2099e6a492c7c63bed99880e916128812f540dc9b97':raise RuntimeError('Icon checksum mismatch')
+LOGO_HEAD="<link rel=\"icon\" type=\"image/webp\" href=\"/assets/butyok-icon.webp?v=2\"><link rel=\"apple-touch-icon\" href=\"/assets/butyok-icon.webp?v=2\"><style>.wordmark.bf-branded{display:inline-grid!important;grid-template-columns:auto auto;align-items:center;gap:8px;white-space:nowrap;line-height:1}.wordmark.bf-branded .bf-logo{display:block;width:1.75em;height:1.75em;max-width:none;object-fit:contain;filter:drop-shadow(1px 2px 0 #291b3b33)}.wordmark.bf-branded .bf-word{color:inherit;display:block}.age-card .wordmark.bf-branded{justify-content:center}.wordmark.bf-branded .bf-word small{white-space:normal}@media(max-width:540px){.wordmark.bf-branded{gap:5px}.wordmark.bf-branded .bf-logo{width:1.45em;height:1.45em}}</style>".encode('utf-8')
 TOKEN=os.environ.get('SITE_UPLOAD_TOKEN','')
 FORM=b'''<!doctype html><meta charset=utf-8><title>Butyokfalva telepito V3</title><style>body{font:18px system-ui;max-width:680px;margin:60px auto;padding:20px}input,button{padding:10px;margin:8px}progress{width:100%}pre{white-space:pre-wrap}</style><h1>Butyokfalva telepito V3</h1><p>Teljes oldal vagy kepcsere ZIP (512 KB / keres).</p><input type=password id=p placeholder="Telepitesi kod"><input type=file id=f accept=".zip"><button id=b>Telepites</button><progress id=g value=0 max=100></progress><pre id=s></pre><script>b.onclick=async()=>{if(!f.files[0])return;b.disabled=true;const file=f.files[0],id=crypto.randomUUID(),step=524288;try{for(let i=0;i<file.size;i+=step){let end=Math.min(i+step,file.size);let r=await fetch('/install?session='+id+'&offset='+i+'&total='+file.size,{method:'POST',headers:{Authorization:'Bearer '+p.value,'Content-Type':'application/octet-stream'},body:file.slice(i,end)});if(!r.ok)throw Error('HTTP '+r.status+' - '+(await r.text()).slice(0,200));g.value=100*end/file.size;s.textContent='Feltoltve: '+Math.round(g.value)+'%';}s.textContent='Sikeres telepites!';location.href='/';}catch(e){s.textContent=e.message;b.disabled=false}}</script>'''
 class Handler(SimpleHTTPRequestHandler):
@@ -18,10 +19,10 @@ class Handler(SimpleHTTPRequestHandler):
  def reply(self,status,body,typ='text/plain; charset=utf-8'):
   self.send_response(status);self.send_header('Content-Type',typ);self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
  def end_headers(self):
-  if urlsplit(self.path).path in ('/','/index.html','/install','/assets/867404911cd1.webp'):self.send_header('Cache-Control','no-store')
+  if urlsplit(self.path).path in ('/','/index.html','/install','/assets/867404911cd1.webp','/assets/butyok-icon.webp','/favicon.ico'):self.send_header('Cache-Control','no-store')
   super().end_headers()
  def do_GET(self):
-  if urlsplit(self.path).path in ('/assets/butyok-logo.svg','/favicon.ico'):return self.reply(200,LOGO,'image/svg+xml')
+  if urlsplit(self.path).path in ('/assets/butyok-icon.webp','/favicon.ico'):return self.reply(200,LOGO,'image/webp')
   if self.path.split('?')[0]=='/health':return self.reply(200,b'OK')
   if self.path.split('?')[0]=='/install':return self.reply(200,FORM,'text/html; charset=utf-8')
   if not (ROOT/'site'/'index.html').is_file():return self.reply(200,FORM,'text/html; charset=utf-8')
@@ -30,7 +31,7 @@ class Handler(SimpleHTTPRequestHandler):
   if path in ('/','/index.html'):
    html=(ROOT/'site'/'index.html').read_bytes().replace(('src="'+ART_URL+'"').encode(),('src="/'+ART_URL+'?v='+ART_VERSION+'"').encode())
    html=html.replace(b'</head>',LOGO_HEAD+b'</head>',1)
-   html=re.sub(rb'(<(?:a|div)[^>]*class=")wordmark("[^>]*>)(.*?)(</(?:a|div)>)',lambda m:m.group(1)+b'wordmark bf-branded'+m.group(2)+b'<img class="bf-logo" alt="" src="/assets/butyok-logo.svg?v=1"><span class="bf-word">'+m.group(3)+b'</span>'+m.group(4),html,flags=re.S)
+   html=re.sub(rb'(<(?:a|div)[^>]*class=")wordmark("[^>]*>)(.*?)(</(?:a|div)>)',lambda m:m.group(1)+b'wordmark bf-branded'+m.group(2)+b'<img class="bf-logo" alt="" src="/assets/butyok-icon.webp?v=2"><span class="bf-word">'+m.group(3)+b'</span>'+m.group(4),html,flags=re.S)
    return self.reply(200,html,'text/html; charset=utf-8')
   return super().do_GET()
  def do_POST(self):
