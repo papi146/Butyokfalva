@@ -9,12 +9,12 @@ class Handler(SimpleHTTPRequestHandler):
  def reply(self,status,body,typ='text/plain; charset=utf-8'):
   self.send_response(status);self.send_header('Content-Type',typ);self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
  def do_GET(self):
-  if self.path=='/health':return self.reply(200,b'OK')
-  if self.path=='/install':return self.reply(200,FORM,'text/html; charset=utf-8')
-  if not (ROOT/'site'/'index.html').is_file():return self.reply(503,b'Butyokfalva: installation pending.')
+  if self.path.split('?')[0]=='/health':return self.reply(200,b'OK')
+  if self.path.split('?')[0]=='/install':return self.reply(200,FORM,'text/html; charset=utf-8')
+  if not (ROOT/'site'/'index.html').is_file():return self.reply(200,FORM,'text/html; charset=utf-8')
   return super().do_GET()
  def do_POST(self):
-  if self.path!='/install' or not TOKEN or not hmac.compare_digest(self.headers.get('Authorization',''),'Bearer '+TOKEN):return self.reply(403,b'Forbidden')
+  if self.path.split('?')[0]!='/install' or not TOKEN or not hmac.compare_digest(self.headers.get('Authorization',''),'Bearer '+TOKEN):return self.reply(403,b'Forbidden')
   try:
    n=int(self.headers.get('Content-Length','0'))
    if not 0<n<=50*1024*1024:return self.reply(413,b'Invalid size')
