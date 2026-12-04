@@ -2,6 +2,8 @@ import json, re, pathlib, shutil, html
 from urllib.parse import urlsplit, unquote
 
 FRAGMENT = pathlib.Path(__file__).with_name('world.html').read_text(encoding='utf-8')
+LIVE = pathlib.Path(__file__).with_name('live.html').read_text(encoding='utf-8')
+LIVE_MARKER = '<section class="section bf-panel" id="kulisszak">'
 CATALOG = [
  {'season':1,'number':1,'title':'A 8.B nem létezik','description':'Tanévnyitó Bütyökfalván. Milán a régi osztálytermükben Mari nénit találja a padjában, a táblán pedig az áll: ÜGYFÉLFOGADÁS. A premier még nincs bejelentve.','poster':'/assets/7d62de38e9df.webp','video':'','duration':''},
  {'season':1,'number':2,'title':'2. epizód','description':'A folytatás címe és története még nincs bejelentve.','poster':'/assets/591dc4e868d6.webp','video':'','duration':''},
@@ -29,6 +31,9 @@ def enrich(data,root):
     # Ensure no duplicate integration even when an updated full ZIP is later uploaded.
     if 'id="bf-world-style"' not in s:
         s=s.replace('</main>',FRAGMENT+'</main>',1)
+    if 'id="butyoklive"' not in s and LIVE_MARKER in s:
+        s=s.replace(LIVE_MARKER,LIVE+LIVE_MARKER,1)
+        s=s.replace('<a href="#kulisszak">Kulisszák mögött</a>','<a href="#butyoklive">● LIVE</a><a href="#kulisszak">Kulisszák mögött</a>')
     records=json.dumps(catalog(root),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
     s=re.sub(r'const episodes=\[.*?\];','const episodes='+records+';',s,count=1,flags=re.S)
     # Existing episode search/filter/player stays in place. Enrich metadata and add a real next-episode control.
