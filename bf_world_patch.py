@@ -3,6 +3,7 @@ from urllib.parse import urlsplit, unquote
 
 FRAGMENT = pathlib.Path(__file__).with_name('world.html').read_text(encoding='utf-8')
 LIVE = pathlib.Path(__file__).with_name('live.html').read_text(encoding='utf-8')
+MEDIA = pathlib.Path(__file__).with_name('media.html').read_text(encoding='utf-8')
 LIVE_MARKER = '<section class="section bf-panel" id="kulisszak">'
 CATALOG = [
  {'season':1,'number':1,'title':'A 8.B nem létezik','description':'Tanévnyitó Bütyökfalván. Milán a régi osztálytermükben Mari nénit találja a padjában, a táblán pedig az áll: ÜGYFÉLFOGADÁS. A premier még nincs bejelentve.','poster':'/assets/7d62de38e9df.webp','video':'','duration':''},
@@ -40,6 +41,15 @@ def enrich(data,root):
             s=s.replace(LIVE_MARKER,LIVE+LIVE_MARKER,1)
         s=s.replace('<a href="#kulisszak">Kulisszák mögött</a>','<a href="#butyoklive">● LIVE</a><a href="#kulisszak">Kulisszák mögött</a>')
     records=json.dumps(catalog(root),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
+    if 'id="bf-media"' not in s:
+        media=MEDIA.replace('<script type="application/json" id="bfm-catalog">[]</script>', '<script type="application/json" id="bfm-catalog">'+records+'</script>',1)
+        target=re.search(r'<section\b[^>]*\bid="epizodok"[^>]*>',s)
+        if target:
+            s=s[:target.start()]+media+s[target.start():]
+        else:
+            s=s.replace('</main>',media+'</main>',1)
+        s=s.replace('<a class="bf-extra-nav" href="#bf-vilag">Felfedezés</a>','<a class="bf-extra-nav" href="#butyoktv">BütyökTV</a><a class="bf-extra-nav" href="#bf-vilag">Felfedezés</a>',1)
+        s=re.sub(r'(<nav\b[^>]*id="mobile-menu"[^>]*>)',lambda m:m[1]+'<a href="#butyoktv">BütyökTV</a><a href="#milan-telefonja">Milán telefonja</a><a href="#falusi-hirek">Falusi hírek</a>',s,count=1)
     s=re.sub(r'const episodes=\[.*?\];','const episodes='+records+';',s,count=1,flags=re.S)
     # Existing episode search/filter/player stays in place. Enrich metadata and add a real next-episode control.
     s=s.replace('Az első évad készül. A részek itt jelennek meg.','Az első évad készül. Itt találod a részeket és a megjelenési állapotukat.')
