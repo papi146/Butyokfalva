@@ -3,6 +3,7 @@ LOCK=threading.Lock()
 from urllib.parse import urlsplit, parse_qs
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from bf_world_patch import enrich, serve_video
+from bf_counts import handle_count, decorate, PATHS
 ROOT=pathlib.Path('/data/butyokfalva')
 ROOT.mkdir(parents=True,exist_ok=True)
 ART=base64.b64decode(pathlib.Path(__file__).with_name('artwork.webp.b64').read_text(),validate=True)
@@ -19,10 +20,13 @@ class Handler(SimpleHTTPRequestHandler):
  def __init__(self,*a,**kw): super().__init__(*a,directory=str(ROOT/'site'),**kw)
  def reply(self,status,body,typ='text/plain; charset=utf-8'):
   self.send_response(status);self.send_header('Content-Type',typ);self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
+ def log_request(self,code='-',size='-'):
+  if urlsplit(self.path).path not in PATHS:super().log_request(code,size)
  def end_headers(self):
-  if urlsplit(self.path).path in ('/','/index.html','/install','/assets/867404911cd1.webp','/assets/butyok-icon.webp','/favicon.ico'):self.send_header('Cache-Control','no-store')
+  if urlsplit(self.path).path in PATHS or urlsplit(self.path).path in ('/','/index.html','/install','/assets/867404911cd1.webp','/assets/butyok-icon.webp','/favicon.ico'):self.send_header('Cache-Control','no-store')
   super().end_headers()
  def do_GET(self):
+  if handle_count(self,ROOT):return
   if urlsplit(self.path).path in ('/assets/butyok-icon.webp','/favicon.ico'):return self.reply(200,LOGO,'image/webp')
   if self.path.split('?')[0]=='/health':return self.reply(200,b'OK')
   if self.path.split('?')[0]=='/install':return self.reply(200,FORM,'text/html; charset=utf-8')
@@ -33,13 +37,14 @@ class Handler(SimpleHTTPRequestHandler):
    html=(ROOT/'site'/'index.html').read_bytes().replace(('src="'+ART_URL+'"').encode(),('src="/'+ART_URL+'?v='+ART_VERSION+'"').encode())
    html=html.replace(b'</head>',LOGO_HEAD+b'</head>',1)
    html=re.sub(rb'(<(?:a|div)[^>]*class=")wordmark("[^>]*>)(.*?)(</(?:a|div)>)',lambda m:m.group(1)+b'wordmark bf-branded'+m.group(2)+b'<img class="bf-logo" alt="" src="/assets/butyok-icon.webp?v=2"><span class="bf-word">'+m.group(3)+b'</span>'+m.group(4),html,flags=re.S)
-   return self.reply(200,enrich(html,ROOT),'text/html; charset=utf-8')
+   return self.reply(200,decorate(enrich(html,ROOT)),'text/html; charset=utf-8')
   if serve_video(self,ROOT):return
   return super().do_GET()
  def do_HEAD(self):
   if serve_video(self,ROOT):return
   return super().do_HEAD()
  def do_POST(self):
+  if handle_count(self,ROOT):return
   if self.path.split('?')[0]!='/install' or not TOKEN or not hmac.compare_digest(self.headers.get('Authorization',''),'Bearer '+TOKEN):return self.reply(403,b'Forbidden')
   try:
    n=int(self.headers.get('Content-Length','0'))
