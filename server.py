@@ -2,6 +2,7 @@ import os, io, zipfile, pathlib, tempfile, shutil, hmac, re, threading, base64, 
 LOCK=threading.Lock()
 from urllib.parse import urlsplit, parse_qs
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from bf_world_patch import enrich, serve_video
 ROOT=pathlib.Path('/data/butyokfalva')
 ROOT.mkdir(parents=True,exist_ok=True)
 ART=base64.b64decode(pathlib.Path(__file__).with_name('artwork.webp.b64').read_text(),validate=True)
@@ -32,8 +33,12 @@ class Handler(SimpleHTTPRequestHandler):
    html=(ROOT/'site'/'index.html').read_bytes().replace(('src="'+ART_URL+'"').encode(),('src="/'+ART_URL+'?v='+ART_VERSION+'"').encode())
    html=html.replace(b'</head>',LOGO_HEAD+b'</head>',1)
    html=re.sub(rb'(<(?:a|div)[^>]*class=")wordmark("[^>]*>)(.*?)(</(?:a|div)>)',lambda m:m.group(1)+b'wordmark bf-branded'+m.group(2)+b'<img class="bf-logo" alt="" src="/assets/butyok-icon.webp?v=2"><span class="bf-word">'+m.group(3)+b'</span>'+m.group(4),html,flags=re.S)
-   return self.reply(200,html,'text/html; charset=utf-8')
+   return self.reply(200,enrich(html,ROOT),'text/html; charset=utf-8')
+  if serve_video(self,ROOT):return
   return super().do_GET()
+ def do_HEAD(self):
+  if serve_video(self,ROOT):return
+  return super().do_HEAD()
  def do_POST(self):
   if self.path.split('?')[0]!='/install' or not TOKEN or not hmac.compare_digest(self.headers.get('Authorization',''),'Bearer '+TOKEN):return self.reply(403,b'Forbidden')
   try:
