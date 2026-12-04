@@ -32,7 +32,12 @@ def enrich(data,root):
     if 'id="bf-world-style"' not in s:
         s=s.replace('</main>',FRAGMENT+'</main>',1)
     if 'id="butyoklive"' not in s and LIVE_MARKER in s:
-        s=s.replace(LIVE_MARKER,LIVE+LIVE_MARKER,1)
+        # Place LIVE directly below the hero/announcement strip, before the trailer.
+        top=re.search(r'<section\b[^>]*\bid="elozetes"[^>]*>',s)
+        if top:
+            s=s[:top.start()]+'<div class="bf-world bf-live-top" style="padding-bottom:0">'+LIVE+'</div>'+s[top.start():]
+        else:
+            s=s.replace(LIVE_MARKER,LIVE+LIVE_MARKER,1)
         s=s.replace('<a href="#kulisszak">Kulisszák mögött</a>','<a href="#butyoklive">● LIVE</a><a href="#kulisszak">Kulisszák mögött</a>')
     records=json.dumps(catalog(root),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
     s=re.sub(r'const episodes=\[.*?\];','const episodes='+records+';',s,count=1,flags=re.S)
