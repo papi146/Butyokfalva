@@ -11,59 +11,33 @@ HEADER = '''<header id="bfh-header" class="bfh-header">
 </header>'''
 
 STYLE = '''<style id="bfh-style">
-html body #site>#bfh-header{position:sticky!important;top:0;left:auto;right:auto;z-index:60!important;isolation:isolate;background:#151419f5!important;color:#f5f0e9!important;border:0!important;border-bottom:1px solid #ffffff17!important;box-shadow:0 6px 24px #0005!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:0!important;margin:0!important;width:100%;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+html body #site>#bfh-header{position:sticky!important;top:0;z-index:60!important;background:#141414!important;color:#fff!important;border:0!important;border-bottom:1px solid #303030!important;box-shadow:none!important;padding:0!important;margin:0!important;width:100%;font-family:Arial,Helvetica,sans-serif}
 html body #site>#bfh-header:before,html body #site>#bfh-header:after{content:none!important;display:none!important}
-#bfh-header .bfh-inner{max-width:1600px;margin:auto;min-height:76px;padding:0 clamp(16px,3.8vw,58px);display:flex;align-items:center;gap:clamp(22px,3vw,46px);box-sizing:border-box}
-#bfh-header .bfh-brand{display:flex;align-items:center;gap:11px;text-decoration:none!important;color:#faf3e6!important;flex:0 0 auto;min-width:0}
-#bfh-header .bfh-brand img{display:block;width:44px;height:44px;object-fit:cover;border-radius:10px;border:1px solid #ffffff26;box-shadow:0 2px 6px #0005}
-#bfh-header .bfh-brand-copy{display:grid;gap:5px;line-height:1;white-space:nowrap}
-#bfh-header .bfh-name{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:clamp(19px,1.8vw,25px);letter-spacing:-.07em;font-weight:950;color:#fff4e6!important;text-shadow:none!important;transform:none!important}
-#bfh-header .bfh-name span{color:#e8bc83!important}
-#bfh-header .bfh-original{font:700 8px/1.1 system-ui,sans-serif;letter-spacing:.23em;color:#9e9ba3!important}
-html.bfr-on body #site #bfh-header .bfh-nav{display:flex!important;align-items:stretch;gap:clamp(10px,1.45vw,22px)!important;margin:0 auto 0 0;flex:1;min-width:0;white-space:nowrap}
-html body #site #bfh-header .bfh-nav a{position:relative;display:flex!important;align-items:center;justify-content:center;gap:6px;min-height:76px;padding:0 2px!important;margin:0!important;background:transparent!important;color:#b9b6bd!important;font:600 13px/1.2 system-ui,sans-serif!important;letter-spacing:0;border:0;border-radius:0;text-decoration:none!important;transition:color .18s ease}
-html body #site #bfh-header .bfh-nav a:hover,html body #site #bfh-header .bfh-nav a[aria-current=page]{color:#fff7eb!important}
-#bfh-header .bfh-nav a[aria-current=page]:after{content:"";position:absolute;bottom:0;left:2px;right:2px;height:3px;border-radius:3px 3px 0 0;background:#e8bc83}
-#bfh-header .bfh-live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#df5260;flex:0 0 7px;box-shadow:0 0 0 3px #df526018}
-#bfh-header .bfh-actions{display:flex;align-items:center;gap:9px;flex-shrink:0;margin-left:auto}
-html body #site #bfh-header .bfh-watch{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 15px!important;border-radius:7px;border:1px solid #ffffff1a;background:#f4ede3!important;color:#211e23!important;text-decoration:none!important;font:800 13px/1 system-ui,sans-serif!important;white-space:nowrap;box-shadow:none!important;transition:background .15s,transform .15s}
-#bfh-header .bfh-watch svg{width:20px;height:20px;flex:0 0 20px}
-html body #site #bfh-header .bfh-watch:hover{background:#e8bc83!important;transform:translateY(-1px)}
-html body #site #bfh-header #menu-toggle{display:none!important;align-items:center;justify-content:center;width:40px;height:40px;margin:0;padding:0!important;background:#ffffff0b!important;border:1px solid #ffffff22!important;border-radius:7px;color:#fff4e6!important;box-shadow:none!important;cursor:pointer}
-#bfh-header #menu-toggle svg{width:22px;height:22px}
-#bfh-header a:focus-visible,#bfh-header button:focus-visible{outline:2px solid #e8bc83!important;outline-offset:3px}
-html body #site #bfh-header .bfh-mobile[hidden]{display:none!important}
-html body #site #bfh-header .bfh-mobile{display:none!important}
+#bfh-header .bfh-inner{display:flex;align-items:center;gap:40px;min-height:64px;max-width:1800px;margin:0 auto;padding:0 clamp(20px,4vw,64px);box-sizing:border-box}
+#bfh-header .bfh-brand{display:flex;align-items:center;gap:10px;flex-shrink:0;text-decoration:none!important;color:#fff!important}
+#bfh-header .bfh-brand img{display:block;width:36px;height:36px;object-fit:contain;border-radius:4px;border:0;box-shadow:none}
+#bfh-header .bfh-brand-copy{display:block;white-space:nowrap;line-height:1}
+#bfh-header .bfh-name,#bfh-header .bfh-name span{font:800 21px/1 Arial,Helvetica,sans-serif!important;letter-spacing:-.7px;color:#fff!important;transform:none!important;text-shadow:none!important}
+html.bfr-on body #site #bfh-header .bfh-nav{display:flex!important;align-items:center;gap:25px!important;flex:0 1 auto;margin:0!important;padding:0!important;border:0!important;background:none!important;white-space:nowrap}
+html body #site #bfh-header .bfh-nav a{display:flex!important;align-items:center;gap:6px;min-height:64px;position:relative;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#b9b9b9!important;text-decoration:none!important;font:400 14px/1.3 Arial,Helvetica,sans-serif!important;letter-spacing:0;text-shadow:none!important}
+html body #site #bfh-header .bfh-nav a:hover,html body #site #bfh-header .bfh-nav a[aria-current=page]{color:#fff!important}
+html body #site #bfh-header .bfh-nav a[aria-current=page]{font-weight:700!important}
+#bfh-header .bfh-nav a[aria-current=page]:after{content:"";position:absolute;bottom:0;left:0;right:0;height:2px;background:#d74742}
+#bfh-header .bfh-live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#df4646;flex:0 0 6px}
+#bfh-header .bfh-actions{display:flex;align-items:center;gap:14px;margin-left:auto;flex-shrink:0}
+html body #site #bfh-header .bfh-watch{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;min-height:35px;padding:0 12px!important;background:#fff!important;color:#141414!important;border:0!important;border-radius:3px!important;font:600 13px/1 Arial,Helvetica,sans-serif!important;text-decoration:none!important;white-space:nowrap;box-shadow:none!important}
+#bfh-header .bfh-watch svg{width:17px;height:17px;flex-shrink:0}
+html body #site #bfh-header .bfh-watch:hover{background:#ddd!important}
+html body #site #bfh-header #menu-toggle{display:none!important;align-items:center;justify-content:center;width:40px;height:40px;padding:0!important;margin:0!important;border:0!important;background:transparent!important;color:#fff!important;cursor:pointer;box-shadow:none!important}
+#bfh-header #menu-toggle svg{width:24px;height:24px}
+#bfh-header a:focus-visible,#bfh-header button:focus-visible{outline:2px solid #fff!important;outline-offset:4px}
+html body #site #bfh-header .bfh-mobile,html body #site #bfh-header .bfh-mobile[hidden]{display:none!important}
 html body #site #bfh-header>.bfw-lights,html body #site>.bfw-season-banner{display:none!important}
-/* Preserve the festive artwork on the home view, without a second header. */
-html body #site .hero>.bfw-lights{opacity:.58}
-@media(max-width:1100px){html.bfr-on body #site #bfh-header .bfh-nav{display:none!important}html body #site #bfh-header #menu-toggle{display:inline-flex!important}#bfh-header .bfh-inner{min-height:68px;gap:14px}html body #site #bfh-header .bfh-mobile:not([hidden]){display:grid!important;position:absolute!important;top:100%!important;left:auto!important;right:clamp(12px,3vw,28px)!important;width:min(330px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:#201e25!important;color:#fff4e6!important;border:1px solid #ffffff24!important;border-radius:0 0 12px 12px!important;padding:9px!important;box-shadow:0 15px 32px #0009!important;z-index:61!important;box-sizing:border-box}html body #site #bfh-header .bfh-mobile a{display:flex!important;gap:9px;align-items:center;color:#ddd9df!important;background:transparent!important;padding:13px 15px!important;border-radius:6px;font:650 15px/1.3 system-ui,sans-serif!important;text-decoration:none!important}html body #site #bfh-header .bfh-mobile a[aria-current=page]{color:#fff6e8!important;background:#ffffff13!important;border-left:3px solid #e8bc83}}
-@media(max-width:520px){#bfh-header .bfh-inner{min-height:64px;padding:0 12px;gap:8px}#bfh-header .bfh-brand{gap:7px}#bfh-header .bfh-brand img{width:35px;height:35px;border-radius:8px}#bfh-header .bfh-name{font-size:20px}#bfh-header .bfh-original{font-size:7px;letter-spacing:.17em}#bfh-header .bfh-actions{gap:7px}html body #site #bfh-header .bfh-watch{width:38px;min-height:38px;padding:0!important}#bfh-header .bfh-watch span{display:none}html body #site #bfh-header #menu-toggle{width:38px;height:38px}}
-@media(max-width:340px){#bfh-header .bfh-name{font-size:17px}#bfh-header .bfh-brand img{width:32px;height:32px}}
-@media(prefers-reduced-motion:reduce){#bfh-header a{transition:none!important}}
-
-/* Refined, balanced streaming header: one-line identity, centered navigation. */
-html body #site>#bfh-header{background:linear-gradient(180deg,#121115fa,#18151beF)!important;box-shadow:0 6px 26px #0006!important;border-bottom:1px solid #ffffff14!important}
-#bfh-header .bfh-inner{max-width:1800px;min-height:72px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:24px;padding:0 clamp(20px,3vw,54px)}
-#bfh-header .bfh-brand{justify-self:start;gap:11px;width:max-content;max-width:100%}
-#bfh-header .bfh-brand img{width:42px;height:42px;border-radius:9px;box-shadow:none;border:1px solid #ffffff20}
-#bfh-header .bfh-brand-copy{display:block;line-height:1}
-#bfh-header .bfh-name{font-size:clamp(19px,1.65vw,25px);font-weight:850;letter-spacing:-.055em;color:#fff4e6!important}
-#bfh-header .bfh-name span{color:inherit!important}
-html.bfr-on body #site #bfh-header .bfh-nav{justify-self:center;align-items:center;justify-content:center;gap:5px!important;margin:0!important;padding:5px;background:#ffffff05;border:1px solid #ffffff10;border-radius:12px;flex:none}
-html body #site #bfh-header .bfh-nav a{min-height:39px;padding:0 15px!important;border-radius:7px!important;font:600 14px/1.2 system-ui,sans-serif!important;color:#aaa6af!important;transition:background .16s ease,color .16s ease}
-html body #site #bfh-header .bfh-nav a:hover{background:#ffffff0b!important;color:#fff4e6!important}
-html body #site #bfh-header .bfh-nav a[aria-current=page]{background:#e8bc831c!important;color:#f5d6a5!important;font-weight:700!important}
-#bfh-header .bfh-nav a[aria-current=page]:after{content:none!important;display:none!important}
-#bfh-header .bfh-live-dot{width:7px;height:7px;flex-basis:7px;background:#fa5262;box-shadow:0 0 8px #fa526244}
-#bfh-header .bfh-actions{justify-self:end;margin:0}
-html body #site #bfh-header .bfh-watch{min-height:41px;padding:0 16px!important;background:#f1e7d8!important;color:#1c171a!important;border-radius:7px;font:750 13px/1 system-ui,sans-serif!important}
-html body #site #bfh-header .bfh-watch[aria-current=page]{background:#e8bc83!important}
-@media(min-width:1101px) and (max-width:1280px){#bfh-header .bfh-inner{gap:15px;padding-inline:22px}html body #site #bfh-header .bfh-nav a{padding-inline:10px!important;font-size:13px!important}#bfh-header .bfh-name{font-size:19px}#bfh-header .bfh-brand img{width:36px;height:36px}}
-@media(max-width:1100px){#bfh-header .bfh-inner{grid-template-columns:minmax(0,1fr) auto;min-height:66px;gap:12px}#bfh-header .bfh-actions{grid-column:2}html.bfr-on body #site #bfh-header .bfh-nav{display:none!important}html body #site #bfh-header .bfh-mobile:not([hidden]){background:#19171d!important;border-radius:0 0 12px 12px!important}html body #site #bfh-header .bfh-mobile a[aria-current=page]{background:#e8bc831c!important;color:#f5d6a5!important}}
-@media(max-width:520px){#bfh-header .bfh-inner{padding:0 12px;gap:8px;min-height:60px}#bfh-header .bfh-brand{gap:8px}#bfh-header .bfh-brand img{width:34px;height:34px}#bfh-header .bfh-name{font-size:19px}html body #site #bfh-header .bfh-watch{width:38px;min-height:38px;padding:0!important}}
-@media(max-width:340px){#bfh-header .bfh-name{font-size:16px}#bfh-header .bfh-brand img{width:30px;height:30px}}
-@media(prefers-reduced-motion:reduce){#bfh-header a{transition:none!important}}
+html body #site .hero>.bfw-lights{opacity:.45}
+@media(min-width:1051px) and (max-width:1220px){#bfh-header .bfh-inner{gap:26px;padding-inline:24px}html.bfr-on body #site #bfh-header .bfh-nav{gap:16px!important}#bfh-header .bfh-name,#bfh-header .bfh-name span{font-size:19px!important}}
+@media(max-width:1050px){html.bfr-on body #site #bfh-header .bfh-nav{display:none!important}html body #site #bfh-header #menu-toggle{display:inline-flex!important}#bfh-header .bfh-inner{min-height:60px;gap:12px;padding-inline:20px}html body #site #bfh-header .bfh-mobile:not([hidden]){display:grid!important;position:absolute!important;top:100%!important;left:0!important;right:0!important;width:100%;padding:8px 20px 14px!important;max-height:70vh;overflow:auto;background:#141414!important;color:#fff!important;border:0!important;border-bottom:1px solid #333!important;border-radius:0!important;box-shadow:0 10px 20px #0004!important;z-index:61!important;box-sizing:border-box}html body #site #bfh-header .bfh-mobile a{display:flex!important;align-items:center;gap:9px;padding:14px 0!important;margin:0!important;border-radius:0!important;border-bottom:1px solid #292929;color:#ccc!important;background:transparent!important;text-decoration:none!important;font:400 15px/1.3 Arial,Helvetica,sans-serif!important}html body #site #bfh-header .bfh-mobile a[aria-current=page]{color:#fff!important;font-weight:700!important}}
+@media(max-width:520px){#bfh-header .bfh-inner{min-height:58px;padding-inline:12px;gap:8px}#bfh-header .bfh-brand{gap:7px}#bfh-header .bfh-brand img{width:30px;height:30px}#bfh-header .bfh-name,#bfh-header .bfh-name span{font-size:18px!important}#bfh-header .bfh-actions{gap:6px}html body #site #bfh-header .bfh-watch{min-height:32px;width:32px;padding:0!important}#bfh-header .bfh-watch span{display:none}html body #site #bfh-header #menu-toggle{width:34px}}
+@media(max-width:340px){#bfh-header .bfh-name,#bfh-header .bfh-name span{font-size:16px!important}#bfh-header .bfh-brand img{width:26px;height:26px}}
 </style>'''
 
 def decorate_header(data):
