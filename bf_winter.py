@@ -38,5 +38,5 @@ def decorate_winter(data):
     s=s.replace('<div class="hero-meta">',RIBBON+'<div class="bfw-v2 bfw-postmark"><span class="bfw-stamp" aria-hidden="true">24</span><div><small>Szentestéig hátralévő idő</small><div class="bfw-countdown" id="bfw-countdown">—</div></div></div>'+CONTROLS+'<div class="hero-meta">',1)
     s=s.replace('<div aria-label="16 éven felülieknek" class="rating-mark">',RIBBON+'<div aria-label="16 éven felülieknek" class="rating-mark">',1)
     s=s.replace('</header>','</header><div class="bfw-v2 bfw-season-banner"><span>✦</span> BÜTYÖKFALVA · KARÁCSONYI KÜLÖNKIADÁS 2026 <span>✦</span></div>',1)
-    s=s.replace('</footer>','<div class="shell bfw-footer">❄ BÜTYÖKFALVA · TÉLI KIADÁS · PAPI ORIGINALS</div></footer>',1)
+    s=s.replace('</footer>','<div class="shell bfw-footer">❄ BÜTYÖKFALVA · TÉLI KIADÁS</div></footer>',1)
     return s.replace('</body>',SCRIPT+UPGRADE_SCRIPT+'</body>',1).encode('utf-8')
