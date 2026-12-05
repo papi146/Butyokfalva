@@ -15,6 +15,22 @@ ART_VERSION='paper-v4-988b539d'
 LOGO=base64.b64decode(pathlib.Path(__file__).with_name('icon.webp.b64').read_text(),validate=True)
 if hashlib.sha256(LOGO).hexdigest()!='64de79eec6de4b8bef66d2099e6a492c7c63bed99880e916128812f540dc9b97':raise RuntimeError('Icon checksum mismatch')
 LOGO_HEAD="<link rel=\"icon\" type=\"image/webp\" href=\"/assets/butyok-icon.webp?v=2\"><link rel=\"apple-touch-icon\" href=\"/assets/butyok-icon.webp?v=2\"><style>.wordmark.bf-branded{display:inline-grid!important;grid-template-columns:auto auto;align-items:center;gap:8px;white-space:nowrap;line-height:1}.wordmark.bf-branded .bf-logo{display:block;width:1.75em;height:1.75em;max-width:none;object-fit:contain;filter:drop-shadow(1px 2px 0 #291b3b33)}.wordmark.bf-branded .bf-word{color:inherit;display:block}.age-card .wordmark.bf-branded{justify-content:center}.wordmark.bf-branded .bf-word small{white-space:normal}@media(max-width:540px){.wordmark.bf-branded{gap:5px}.wordmark.bf-branded .bf-logo{width:1.45em;height:1.45em}}</style>".encode('utf-8')
+SEASONAL_ROOT=ROOT/'seasonal_media'
+MIKULAS_BYTES=base64.b64decode(pathlib.Path(__file__).with_name('mikulas.mp4.b64').read_text(),validate=True)
+if hashlib.sha256(MIKULAS_BYTES).hexdigest()!='92764b9d9b266eba81a97d90f3ebd9a534015ac25e5e447735a5e042ac9c58c9':raise RuntimeError('Mikulas media checksum mismatch')
+MIKULAS_PATH=SEASONAL_ROOT/'site'/'assets'/'mikulas-focim.mp4'
+MIKULAS_PATH.parent.mkdir(parents=True,exist_ok=True)
+if not MIKULAS_PATH.is_file() or hashlib.sha256(MIKULAS_PATH.read_bytes()).digest()!=hashlib.sha256(MIKULAS_BYTES).digest():
+ temp=MIKULAS_PATH.with_suffix('.tmp')
+ temp.write_bytes(MIKULAS_BYTES)
+ os.replace(temp,MIKULAS_PATH)
+MIKULAS_SECTION="<section id=\"mikulas-focim\" class=\"section bf-panel\" style=\"margin:22px auto 28px;max-width:1180px;padding:clamp(14px,3vw,26px);border:2px solid #264c40;border-radius:16px;background:#fff9e9;color:#253b34;scroll-margin-top:100px\"><div style=\"display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px\"><span style=\"font-size:11px;letter-spacing:.13em;background:#a6313b;color:white;padding:6px 10px;border-radius:4px;font-weight:900\">MIKULÁS KÜLÖNKIADÁS · 2026</span><span style=\"font-size:12px;font-weight:800;color:#52675a\">0:08 · FŐCÍM</span></div><h2 style=\"font-size:clamp(25px,4vw,43px);line-height:1.1;margin:0 0 8px;color:#253b34\">Bütyökfalva – Mikulás-főcím</h2><p style=\"font-size:14px;color:#52675a;margin:0 0 16px\">A Mikulás-különkiadás hivatalos nyitóanimációja.</p><video controls playsinline preload=\"metadata\" aria-label=\"Bütyökfalva Mikulás-főcím\" style=\"display:block;width:100%;max-width:800px;margin:auto;aspect-ratio:910/512;background:#171d1b;border:2px solid #264c40;border-radius:10px\" poster=\"/assets/867404911cd1.webp?v=paper-v4-988b539d\"><source src=\"/assets/mikulas-focim.mp4\" type=\"video/mp4\">A böngésződ nem támogatja a videólejátszást.</video></section>".encode('utf-8')
+def with_mikulas(data):
+ if b'id="mikulas-focim"' in data:return data
+ target=re.search(rb'<section\b[^>]*\bid="butyoklive"[^>]*>',data)
+ if not target:target=re.search(rb'<section\b[^>]*\bid="elozetes"[^>]*>',data)
+ if target:return data[:target.start()]+MIKULAS_SECTION+data[target.start():]
+ return data.replace(b'</main>',MIKULAS_SECTION+b'</main>',1)
 TOKEN=os.environ.get('SITE_UPLOAD_TOKEN','')
 FORM=b'''<!doctype html><meta charset=utf-8><title>Butyokfalva telepito V3</title><style>body{font:18px system-ui;max-width:680px;margin:60px auto;padding:20px}input,button{padding:10px;margin:8px}progress{width:100%}pre{white-space:pre-wrap}</style><h1>Butyokfalva telepito V3</h1><p>Teljes oldal vagy kepcsere ZIP (512 KB / keres).</p><input type=password id=p placeholder="Telepitesi kod"><input type=file id=f accept=".zip"><button id=b>Telepites</button><progress id=g value=0 max=100></progress><pre id=s></pre><script>b.onclick=async()=>{if(!f.files[0])return;b.disabled=true;const file=f.files[0],id=crypto.randomUUID(),step=524288;try{for(let i=0;i<file.size;i+=step){let end=Math.min(i+step,file.size);let r=await fetch('/install?session='+id+'&offset='+i+'&total='+file.size,{method:'POST',headers:{Authorization:'Bearer '+p.value,'Content-Type':'application/octet-stream'},body:file.slice(i,end)});if(!r.ok)throw Error('HTTP '+r.status+' - '+(await r.text()).slice(0,200));g.value=100*end/file.size;s.textContent='Feltoltve: '+Math.round(g.value)+'%';}s.textContent='Sikeres telepites!';location.href='/';}catch(e){s.textContent=e.message;b.disabled=false}}</script>'''
 class Handler(SimpleHTTPRequestHandler):
@@ -33,15 +49,17 @@ class Handler(SimpleHTTPRequestHandler):
   if self.path.split('?')[0]=='/install':return self.reply(200,FORM,'text/html; charset=utf-8')
   if not (ROOT/'site'/'index.html').is_file():return self.reply(200,FORM,'text/html; charset=utf-8')
   path=urlsplit(self.path).path
+  if path=='/assets/mikulas-focim.mp4' and serve_video(self,SEASONAL_ROOT):return
   if path=='/'+ART_URL:return self.reply(200,ART,'image/webp')
   if path in ('/','/index.html'):
    html=(ROOT/'site'/'index.html').read_bytes().replace(('src="'+ART_URL+'"').encode(),('src="/'+ART_URL+'?v='+ART_VERSION+'"').encode())
    html=html.replace(b'</head>',LOGO_HEAD+b'</head>',1)
    html=re.sub(rb'(<(?:a|div)[^>]*class=")wordmark("[^>]*>)(.*?)(</(?:a|div)>)',lambda m:m.group(1)+b'wordmark bf-branded'+m.group(2)+b'<img class="bf-logo" alt="" src="/assets/butyok-icon.webp?v=2"><span class="bf-word">'+m.group(3)+b'</span>'+m.group(4),html,flags=re.S)
-   return self.reply(200,decorate_winter(decorate(enrich(html,ROOT))),'text/html; charset=utf-8')
+   return self.reply(200,with_mikulas(decorate_winter(decorate(enrich(html,ROOT)))),'text/html; charset=utf-8')
   if serve_video(self,ROOT):return
   return super().do_GET()
  def do_HEAD(self):
+  if urlsplit(self.path).path=='/assets/mikulas-focim.mp4' and serve_video(self,SEASONAL_ROOT):return
   if serve_video(self,ROOT):return
   return super().do_HEAD()
  def do_POST(self):
