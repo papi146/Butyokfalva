@@ -3,7 +3,7 @@ import re
 
 HEADER = '''<header id="bfh-header" class="bfh-header">
 <div class="bfh-inner">
-<a class="bfh-brand" href="#home" aria-label="Bütyökfalva főoldal"><img src="/assets/butyok-icon.webp?v=2" alt="" width="44" height="44"><span class="bfh-brand-copy"><span class="bfh-name">BÜTYÖK<span>FALVA.</span></span><span class="bfh-original">PAPI ORIGINALS</span></span></a>
+<a class="bfh-brand" href="#home" aria-label="Bütyökfalva főoldal"><img src="/assets/butyok-icon.webp?v=2" alt="" width="44" height="44"><span class="bfh-brand-copy"><span class="bfh-name">BÜTYÖK<span>FALVA</span></span></span></a>
 <nav class="navlinks bfr-nav bfh-nav" aria-label="Fő navigáció"><a href="#home">Főoldal</a><a href="#epizodok">Epizódok</a><a href="#butyoklive"><i class="bfh-live-dot" aria-hidden="true"></i>LIVE</a><a href="#butyoktv">BütyökTV</a><a href="#felfedezes">Világ</a><a href="#informacio">Infó</a></nav>
 <div class="bfh-actions"><a class="bfh-watch" href="#elozetes" aria-label="Hivatalos előzetes megnyitása"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Előzetes</span></a><button type="button" class="menu-btn bfh-menu-button" id="menu-toggle" aria-label="Menü" aria-controls="mobile-menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
 </div>
@@ -40,6 +40,29 @@ html body #site .hero>.bfw-lights{opacity:.58}
 @media(max-width:1100px){html.bfr-on body #site #bfh-header .bfh-nav{display:none!important}html body #site #bfh-header #menu-toggle{display:inline-flex!important}#bfh-header .bfh-inner{min-height:68px;gap:14px}html body #site #bfh-header .bfh-mobile:not([hidden]){display:grid!important;position:absolute!important;top:100%!important;left:auto!important;right:clamp(12px,3vw,28px)!important;width:min(330px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:#201e25!important;color:#fff4e6!important;border:1px solid #ffffff24!important;border-radius:0 0 12px 12px!important;padding:9px!important;box-shadow:0 15px 32px #0009!important;z-index:61!important;box-sizing:border-box}html body #site #bfh-header .bfh-mobile a{display:flex!important;gap:9px;align-items:center;color:#ddd9df!important;background:transparent!important;padding:13px 15px!important;border-radius:6px;font:650 15px/1.3 system-ui,sans-serif!important;text-decoration:none!important}html body #site #bfh-header .bfh-mobile a[aria-current=page]{color:#fff6e8!important;background:#ffffff13!important;border-left:3px solid #e8bc83}}
 @media(max-width:520px){#bfh-header .bfh-inner{min-height:64px;padding:0 12px;gap:8px}#bfh-header .bfh-brand{gap:7px}#bfh-header .bfh-brand img{width:35px;height:35px;border-radius:8px}#bfh-header .bfh-name{font-size:20px}#bfh-header .bfh-original{font-size:7px;letter-spacing:.17em}#bfh-header .bfh-actions{gap:7px}html body #site #bfh-header .bfh-watch{width:38px;min-height:38px;padding:0!important}#bfh-header .bfh-watch span{display:none}html body #site #bfh-header #menu-toggle{width:38px;height:38px}}
 @media(max-width:340px){#bfh-header .bfh-name{font-size:17px}#bfh-header .bfh-brand img{width:32px;height:32px}}
+@media(prefers-reduced-motion:reduce){#bfh-header a{transition:none!important}}
+
+/* Refined, balanced streaming header: one-line identity, centered navigation. */
+html body #site>#bfh-header{background:linear-gradient(180deg,#121115fa,#18151beF)!important;box-shadow:0 6px 26px #0006!important;border-bottom:1px solid #ffffff14!important}
+#bfh-header .bfh-inner{max-width:1800px;min-height:72px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:24px;padding:0 clamp(20px,3vw,54px)}
+#bfh-header .bfh-brand{justify-self:start;gap:11px;width:max-content;max-width:100%}
+#bfh-header .bfh-brand img{width:42px;height:42px;border-radius:9px;box-shadow:none;border:1px solid #ffffff20}
+#bfh-header .bfh-brand-copy{display:block;line-height:1}
+#bfh-header .bfh-name{font-size:clamp(19px,1.65vw,25px);font-weight:850;letter-spacing:-.055em;color:#fff4e6!important}
+#bfh-header .bfh-name span{color:inherit!important}
+html.bfr-on body #site #bfh-header .bfh-nav{justify-self:center;align-items:center;justify-content:center;gap:5px!important;margin:0!important;padding:5px;background:#ffffff05;border:1px solid #ffffff10;border-radius:12px;flex:none}
+html body #site #bfh-header .bfh-nav a{min-height:39px;padding:0 15px!important;border-radius:7px!important;font:600 14px/1.2 system-ui,sans-serif!important;color:#aaa6af!important;transition:background .16s ease,color .16s ease}
+html body #site #bfh-header .bfh-nav a:hover{background:#ffffff0b!important;color:#fff4e6!important}
+html body #site #bfh-header .bfh-nav a[aria-current=page]{background:#e8bc831c!important;color:#f5d6a5!important;font-weight:700!important}
+#bfh-header .bfh-nav a[aria-current=page]:after{content:none!important;display:none!important}
+#bfh-header .bfh-live-dot{width:7px;height:7px;flex-basis:7px;background:#fa5262;box-shadow:0 0 8px #fa526244}
+#bfh-header .bfh-actions{justify-self:end;margin:0}
+html body #site #bfh-header .bfh-watch{min-height:41px;padding:0 16px!important;background:#f1e7d8!important;color:#1c171a!important;border-radius:7px;font:750 13px/1 system-ui,sans-serif!important}
+html body #site #bfh-header .bfh-watch[aria-current=page]{background:#e8bc83!important}
+@media(min-width:1101px) and (max-width:1280px){#bfh-header .bfh-inner{gap:15px;padding-inline:22px}html body #site #bfh-header .bfh-nav a{padding-inline:10px!important;font-size:13px!important}#bfh-header .bfh-name{font-size:19px}#bfh-header .bfh-brand img{width:36px;height:36px}}
+@media(max-width:1100px){#bfh-header .bfh-inner{grid-template-columns:minmax(0,1fr) auto;min-height:66px;gap:12px}#bfh-header .bfh-actions{grid-column:2}html.bfr-on body #site #bfh-header .bfh-nav{display:none!important}html body #site #bfh-header .bfh-mobile:not([hidden]){background:#19171d!important;border-radius:0 0 12px 12px!important}html body #site #bfh-header .bfh-mobile a[aria-current=page]{background:#e8bc831c!important;color:#f5d6a5!important}}
+@media(max-width:520px){#bfh-header .bfh-inner{padding:0 12px;gap:8px;min-height:60px}#bfh-header .bfh-brand{gap:8px}#bfh-header .bfh-brand img{width:34px;height:34px}#bfh-header .bfh-name{font-size:19px}html body #site #bfh-header .bfh-watch{width:38px;min-height:38px;padding:0!important}}
+@media(max-width:340px){#bfh-header .bfh-name{font-size:16px}#bfh-header .bfh-brand img{width:30px;height:30px}}
 @media(prefers-reduced-motion:reduce){#bfh-header a{transition:none!important}}
 </style>'''
 
