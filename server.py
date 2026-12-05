@@ -1,4 +1,4 @@
-import os, io, zipfile, pathlib, tempfile, shutil, hmac, re, threading, base64, hashlib
+import os, io, zipfile, pathlib, tempfile, shutil, hmac, re, threading, base64, hashlib, time, json
 LOCK=threading.Lock()
 from urllib.parse import urlsplit, parse_qs
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -21,13 +21,25 @@ def with_dark_site(data):
  return data.replace(b'</body>',DARK_SITE_STYLE+b'</body>',1)
 
 SPECIALS_STYLE="<style id=\"bf-specials-style\">\nhtml body #site #epizodok .bfs-specials{margin:0 0 34px;padding:0;display:block;color:#f5f5f5}\nhtml body #site #epizodok .bfs-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 0 14px}\nhtml body #site #epizodok .bfs-head h2{font:750 clamp(23px,3vw,34px)/1.15 Arial,sans-serif!important;letter-spacing:-.7px!important;color:#fff!important;margin:0!important;transform:none!important;text-shadow:0 2px 6px #000!important}\nhtml body #site #epizodok .bfs-head p{font:400 13px/1.5 Arial,sans-serif;color:#eee!important;text-shadow:0 1px 5px #000;margin:5px 0 0}\nhtml body #site #epizodok .bfs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}\nhtml body #site #epizodok .bfs-item{display:grid;grid-template-columns:90px minmax(0,1fr);align-items:stretch;min-width:0;background:#191919f5!important;border:1px solid #ffffff26;border-radius:6px;overflow:hidden;color:#f3f3f3!important}\nhtml body #site #epizodok .bfs-date{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:15px 7px;background:#623635;border-right:1px solid #ffffff15;text-align:center;color:#fff}\nhtml body #site #epizodok .bfs-item:nth-child(2) .bfs-date{background:#30483e}\nhtml body #site #epizodok .bfs-date strong{font:750 36px/1 Arial,sans-serif}\nhtml body #site #epizodok .bfs-date span{font:650 11px/1.2 Arial,sans-serif;letter-spacing:1px}\nhtml body #site #epizodok .bfs-body{padding:16px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:7px}\nhtml body #site #epizodok .bfs-status{font:600 10px/1.2 Arial,sans-serif;letter-spacing:.7px;color:#d9b685}\nhtml body #site #epizodok .bfs-body h3{margin:0!important;font:750 19px/1.2 Arial,sans-serif!important;color:#fff!important;text-shadow:none!important}\nhtml body #site #epizodok .bfs-body p{margin:0;font:400 13px/1.5 Arial,sans-serif;color:#bdbdbd!important}\nhtml body #site #epizodok .bfs-link{display:inline-flex;align-items:center;gap:7px;margin-top:5px;padding:8px 11px;background:#303030!important;border:1px solid #ffffff26;border-radius:4px;color:#fff!important;font:650 12px/1.3 Arial,sans-serif;text-decoration:none}\nhtml body #site #epizodok .bfs-link:hover{background:#434343!important}\nhtml body #site #epizodok .bfs-divider{border:0;border-bottom:1px solid #ffffff32;margin:24px 0 0}\n@media(max-width:680px){html body #site #epizodok .bfs-grid{grid-template-columns:1fr;gap:10px}html body #site #epizodok .bfs-item{grid-template-columns:76px minmax(0,1fr)}html body #site #epizodok .bfs-body{padding:12px}html body #site #epizodok .bfs-specials{margin-bottom:24px}}\n</style>".encode('utf-8')
-SPECIALS_SECTION="<section class=\"bfs-specials\" id=\"bf-specials\" aria-labelledby=\"bfs-title\"><div class=\"bfs-head\"><div><h2 id=\"bfs-title\">Különkiadások</h2><p>Ünnepi és egyéb extra részek, az évadoktól függetlenül.</p></div></div><div class=\"bfs-grid\"><article class=\"bfs-item\"><div class=\"bfs-date\"><span>DECEMBER</span><strong>06</strong><span>2026</span></div><div class=\"bfs-body\"><span class=\"bfs-status\">TERVEZETT PREMIER · 16+</span><h3>Mikulás-különkiadás</h3><p>A bütyökfalvi Mikulás-nap. A teljes rész még nem elérhető.</p><a class=\"bfs-link\" href=\"#mikulas-focim\">▶ Főcím megtekintése · 0:08</a></div></article><article class=\"bfs-item\"><div class=\"bfs-date\"><span>DECEMBER</span><strong>–</strong><span>2026</span></div><div class=\"bfs-body\"><span class=\"bfs-status\">TERVEZETT · 16+</span><h3>Karácsonyi különkiadás</h3><p>Ünnepi különrész. A pontos premierdátum később érkezik.</p></div></article></div><hr class=\"bfs-divider\"></section>".encode('utf-8')
+SPECIALS_SECTION="<section class=\"bfs-specials\" id=\"bf-specials\" aria-labelledby=\"bfs-title\"><div class=\"bfs-head\"><div><h2 id=\"bfs-title\">Különkiadások</h2><p>Ünnepi és egyéb extra részek, az évadoktól függetlenül.</p></div></div><div class=\"bfs-grid\"><article class=\"bfs-item\"><div class=\"bfs-date\"><span>DECEMBER</span><strong>06</strong><span>2026</span></div><div class=\"bfs-body\"><span class=\"bfs-status\" id=\"bf-premiere-state\">PREMIER · DECEMBER 6. 00:00 · 16+</span><h3>A Mikulás nem jön</h3><p>Mikulás-különkiadás · 13 perc 8 mp</p><p id=\"bf-premiere-clock\" role=\"status\">Premier: 2026. december 6., 00:00 (magyar idő)</p><button class=\"bfs-link\" id=\"bf-premiere-watch\" type=\"button\" disabled hidden>▶ Teljes rész lejátszása</button><a class=\"bfs-link\" href=\"#mikulas-focim\">▶ Főcím · 0:08</a></div></article><article class=\"bfs-item\"><div class=\"bfs-date\"><span>DECEMBER</span><strong>–</strong><span>2026</span></div><div class=\"bfs-body\"><span class=\"bfs-status\">TERVEZETT · 16+</span><h3>Karácsonyi különkiadás</h3><p>Ünnepi különrész. A pontos premierdátum később érkezik.</p></div></article></div><div id=\"bf-premiere-player\" hidden><h3>A Mikulás nem jön</h3><video id=\"bf-premiere-video\" controls playsinline preload=\"none\" aria-label=\"A Mikulás nem jön – teljes epizód\"></video><p id=\"bf-premiere-error\" role=\"status\"></p></div><hr class=\"bfs-divider\"></section>".encode('utf-8')
+PREMIERE_STYLE_SCRIPT="<style id=\"bf-premiere-style\">#bf-premiere-player[hidden],#bf-premiere-watch[hidden]{display:none!important}#bf-premiere-player{background:#191919;color:#fff;padding:16px;margin:16px 0;border:1px solid #ffffff26;border-radius:6px}#bf-premiere-player video{width:100%;aspect-ratio:16/9;background:#000;display:block;margin:12px 0 0}#bf-premiere-clock{font-variant-numeric:tabular-nums}#bf-premiere-watch:not(:disabled){background:#895050!important;border-color:#b57373!important;cursor:pointer}</style><script id=\"bf-premiere-script\">(()=>{'use strict';const by=id=>document.getElementById(id),state=by('bf-premiere-state'),clock=by('bf-premiere-clock'),watch=by('bf-premiere-watch'),panel=by('bf-premiere-player'),video=by('bf-premiere-video');if(!watch||!video)return;let snapshot=null,received=0,busy=false;const fmt=n=>String(n).padStart(2,'0');function tick(){if(!snapshot)return;const left=Math.max(0,Math.ceil(snapshot.opens_at-snapshot.now-(performance.now()-received)/1000));if(left>0){clock.textContent='Premierig: '+fmt(Math.floor(left/3600))+':'+fmt(Math.floor(left/60)%60)+':'+fmt(left%60);state.textContent='PREMIER · DEC. 6. 00:00 · 16+';watch.hidden=true;watch.disabled=true;}else if(snapshot.available){clock.textContent='A teljes epizód elérhető.';state.textContent='MEGNÉZHETŐ · 16+';watch.hidden=false;watch.disabled=false;}else{clock.textContent=snapshot.ready?'A premier megnyitása…':'A videó feltöltése még nem fejeződött be.';watch.hidden=true;watch.disabled=true;}}async function sync(){if(busy)return;busy=true;try{const r=await fetch('/api/mikulas-premiere',{cache:'no-store',credentials:'omit'});if(!r.ok)throw Error('status');snapshot=await r.json();received=performance.now();tick()}catch(e){if(!snapshot)clock.textContent='Premier: december 6. 00:00. Az állapot még nem ellenőrizhető.'}finally{busy=false}}watch.addEventListener('click',async()=>{if(!by('gate-accepted')?.checked)return;await sync();if(!snapshot?.available)return;panel.hidden=false;if(!video.getAttribute('src'))video.src='/assets/mikulas-2026.mp4';video.play().catch(()=>{});panel.scrollIntoView({block:'nearest',behavior:'smooth'})});video.addEventListener('error',()=>{by('bf-premiere-error').textContent='A videó jelenleg nem tölthető be. Próbáld újra.'});sync();setInterval(()=>{tick();if(snapshot&& !snapshot.available && snapshot.opens_at-snapshot.now-(performance.now()-received)/1000<=0)sync()},1000);setInterval(sync,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})})();</script>".encode('utf-8')
+PREMIERE_AT=1796511600
+PREMIERE_ROOT=ROOT/'premieres'
+PREMIERE_NAME='premiere/mikulas-2026.mp4'
+PREMIERE_URL='/assets/mikulas-2026.mp4'
+PREMIERE_PATH=PREMIERE_ROOT/'site'/'assets'/'mikulas-2026.mp4'
+PREMIERE_SHA='597b6ea74f12d3226b386cb63b2742560607e99558c714b4791da7ac8a32487f'
+PREMIERE_SIZE=27567146
+def premiere_state():
+ now=time.time()
+ ready=PREMIERE_PATH.is_file() and PREMIERE_PATH.stat().st_size==PREMIERE_SIZE
+ return {'now':now,'opens_at':PREMIERE_AT,'ready':ready,'available':ready and now>=PREMIERE_AT}
 def with_specials(data):
  if b'id="bf-specials"' in data:return data
  target=re.search(rb'<section\b[^>]*\bid="epizodok"[^>]*>',data)
  if not target:return data
  data=data[:target.end()]+SPECIALS_SECTION+data[target.end():]
- return data.replace(b'</body>',SPECIALS_STYLE+b'</body>',1)
+ return data.replace(b'</body>',SPECIALS_STYLE+PREMIERE_STYLE_SCRIPT+b'</body>',1)
 
 
 ART=base64.b64decode(pathlib.Path(__file__).with_name('artwork.webp.b64').read_text(),validate=True)
@@ -63,9 +75,16 @@ class Handler(SimpleHTTPRequestHandler):
  def log_request(self,code='-',size='-'):
   if urlsplit(self.path).path not in PATHS:super().log_request(code,size)
  def end_headers(self):
+  if urlsplit(self.path).path in (PREMIERE_URL,'/api/mikulas-premiere'):self.send_header('Cache-Control','private, no-store, max-age=0')
   if urlsplit(self.path).path in PATHS or urlsplit(self.path).path in ('/','/index.html','/install','/assets/867404911cd1.webp','/assets/butyok-icon.webp','/favicon.ico'):self.send_header('Cache-Control','no-store')
   super().end_headers()
  def do_GET(self):
+  path=urlsplit(self.path).path
+  if path=='/api/mikulas-premiere':return self.reply(200,json.dumps(premiere_state()).encode(),'application/json; charset=utf-8')
+  if path==PREMIERE_URL:
+   if not premiere_state()['available']:return self.reply(404,b'Premiere not available')
+   if serve_video(self,PREMIERE_ROOT):return
+   return self.reply(404,b'Video unavailable')
   if urlsplit(self.path).path==SITE_BG_URL:return self.reply(200,SITE_BG,'image/webp')
   if handle_count(self,ROOT):return
   if urlsplit(self.path).path in ('/assets/butyok-icon.webp','/favicon.ico'):return self.reply(200,LOGO,'image/webp')
@@ -83,6 +102,9 @@ class Handler(SimpleHTTPRequestHandler):
   if serve_video(self,ROOT):return
   return super().do_GET()
  def do_HEAD(self):
+  if urlsplit(self.path).path==PREMIERE_URL:
+   if premiere_state()['available'] and serve_video(self,PREMIERE_ROOT):return
+   self.send_response(404);self.send_header('Content-Length','0');self.end_headers();return
   if urlsplit(self.path).path==SITE_BG_URL:
    self.send_response(200);self.send_header('Content-Type','image/webp');self.send_header('Content-Length',str(len(SITE_BG)));self.end_headers();return
   if urlsplit(self.path).path=='/assets/mikulas-focim.mp4' and serve_video(self,SEASONAL_ROOT):return
@@ -110,6 +132,17 @@ class Handler(SimpleHTTPRequestHandler):
    if off+n<total:return self.reply(200,b'Chunk OK')
    with zipfile.ZipFile(part) as z:
     names=z.namelist()
+    if names==[PREMIERE_NAME]:
+     if z.getinfo(PREMIERE_NAME).file_size!=PREMIERE_SIZE:raise ValueError('Invalid premiere video size')
+     video=z.read(PREMIERE_NAME)
+     if hashlib.sha256(video).hexdigest()!=PREMIERE_SHA:raise ValueError('Invalid premiere video checksum')
+     with LOCK:
+      PREMIERE_PATH.parent.mkdir(parents=True,exist_ok=True)
+      tmp=PREMIERE_PATH.with_suffix('.tmp')
+      tmp.write_bytes(video)
+      os.replace(tmp,PREMIERE_PATH)
+     part.unlink(missing_ok=True)
+     return self.reply(200,b'Premiere video installed')
     if names==['assets/867404911cd1.webp']:
      target=ROOT/'site'/'assets'/'867404911cd1.webp'
      if not target.is_file():raise ValueError('Install the full site first')
