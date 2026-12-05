@@ -8,6 +8,13 @@ from bf_winter import decorate_winter
 from bf_navigation import decorate_navigation
 ROOT=pathlib.Path('/data/butyokfalva')
 ROOT.mkdir(parents=True,exist_ok=True)
+SITE_BG=base64.b64decode(pathlib.Path(__file__).with_name('site-background.webp.b64').read_text(),validate=True)
+if hashlib.sha256(SITE_BG).hexdigest()!='f6e795abc84b6327e4ad1ffc0cf495a636f6f6f3dd91614e28e3339096073b6d':raise RuntimeError('Site background checksum mismatch')
+SITE_BG_URL='/assets/site-background.webp'
+SITE_BG_STYLE="<style id=\"bf-global-background\">\nhtml{background:#251c29}\nhtml body,html.bfw-on body{background:#251c29 url('/assets/site-background.webp?v=f6e795ab') center center/cover no-repeat fixed!important}\nhtml body #site,html body #site main,html body #site .shell.main,html body #site .bf-world,html body #site .bfm,html body #site .bfi-page{background:transparent!important}\nhtml body #site .bfi-page::before{display:none!important}\nhtml body #site .bfi-page{isolation:auto}\nhtml body #site main{min-height:calc(100vh - 180px)}\nhtml body #site .bfr-directory,html body #site .bfr-home{background:#f8efdf!important;border:2px solid #342a32;border-radius:12px;padding:clamp(18px,3vw,34px)!important;width:min(1180px,calc(100% - 32px));margin:28px auto!important;box-shadow:4px 5px 0 #241a2c88}\nhtml body #site .bfr-directory h1,html body #site .bfr-home h2{color:#302638!important;text-shadow:none!important;transform:none!important;line-height:1.13!important}\nhtml body #site .bfr-directory h1::before,html body #site .bfr-directory h1::after{display:none!important}\nhtml body #site .bfi-signoff{color:#fff3dc!important;background:#30252ce8;border:1px solid #c5a57a55;border-radius:5px;padding:10px 14px}\nhtml body #site .bfi-signoff a{color:#fff3dc!important}\nhtml body #site .bfi-reader>.bfr-back{background:#f8f2e2;padding:10px 14px;border:1px solid #73664e;border-radius:5px}\nhtml body #site .bfr-page:not(.bfi-page):not(.bfr-home):not(.bfr-directory)>.section-head{background:#f8efdf;color:#302638;border:1.5px solid #443640;border-radius:9px;padding:16px 20px}\nhtml body #site #epizodok:not([hidden]),html body #site #elozetes:not([hidden]){background:#f8efdf;border:2px solid #443640;border-radius:12px;padding:clamp(16px,3vw,28px)!important;margin:24px auto!important;box-shadow:4px 5px 0 #241a2c88}\nhtml body #site .hero{background:transparent!important}\nhtml body #site .hero-copy.shell{background:#f8efdf!important}\nhtml body #site .hero-copy .tagline,html body #site .hero-copy .summary,html body #site .hero-copy .hero-meta{color:#302638!important}\nhtml body #site .hero-copy .hero-meta span:first-child{color:#302638!important}\nhtml body #site .hero-copy h1{color:#fff5df!important}\nhtml body .age-screen,html.bfw-on body .age-screen{background:#251c29 url('/assets/site-background.webp?v=f6e795ab') center/cover no-repeat!important}\nhtml body .age-screen .age-art{visibility:hidden!important}\nhtml body .age-screen:before{background:#251c2933!important}\nhtml body #site footer{background:#25202bf5!important;color:#fff4df!important}\nhtml body #site footer .foottext,html body #site footer .footlinks a{color:#e9d8bd!important}\n@media(max-width:720px){html body,html.bfw-on body{background:#251c29!important}html body:before{content:\"\";position:fixed;inset:0;z-index:-1;background:url('/assets/site-background.webp?v=f6e795ab') 50% center/cover no-repeat;pointer-events:none}html body #site .bfi-page{padding-inline:15px!important}html body #site .bfr-directory,html body #site .bfr-home{width:calc(100% - 24px)}}\n</style>".encode('utf-8')
+def with_site_background(data):
+ return data.replace(b'</head>',SITE_BG_STYLE+b'</head>',1)
+
 ART=base64.b64decode(pathlib.Path(__file__).with_name('artwork.webp.b64').read_text(),validate=True)
 if hashlib.sha256(ART).hexdigest()!='988b539d8e456f89ee5502620d12b17f0bffc603e4aa97b44b125b1f35979fbf':raise RuntimeError('Artwork checksum mismatch')
 ART_URL='assets/867404911cd1.webp'
@@ -44,6 +51,7 @@ class Handler(SimpleHTTPRequestHandler):
   if urlsplit(self.path).path in PATHS or urlsplit(self.path).path in ('/','/index.html','/install','/assets/867404911cd1.webp','/assets/butyok-icon.webp','/favicon.ico'):self.send_header('Cache-Control','no-store')
   super().end_headers()
  def do_GET(self):
+  if urlsplit(self.path).path==SITE_BG_URL:return self.reply(200,SITE_BG,'image/webp')
   if handle_count(self,ROOT):return
   if urlsplit(self.path).path in ('/assets/butyok-icon.webp','/favicon.ico'):return self.reply(200,LOGO,'image/webp')
   if self.path.split('?')[0]=='/health':return self.reply(200,b'OK')
@@ -56,10 +64,12 @@ class Handler(SimpleHTTPRequestHandler):
    html=(ROOT/'site'/'index.html').read_bytes().replace(('src="'+ART_URL+'"').encode(),('src="/'+ART_URL+'?v='+ART_VERSION+'"').encode())
    html=html.replace(b'</head>',LOGO_HEAD+b'</head>',1)
    html=re.sub(rb'(<(?:a|div)[^>]*class=")wordmark("[^>]*>)(.*?)(</(?:a|div)>)',lambda m:m.group(1)+b'wordmark bf-branded'+m.group(2)+b'<img class="bf-logo" alt="" src="/assets/butyok-icon.webp?v=2"><span class="bf-word">'+m.group(3)+b'</span>'+m.group(4),html,flags=re.S)
-   return self.reply(200,decorate_navigation(with_mikulas(decorate_winter(decorate(enrich(html,ROOT))))),'text/html; charset=utf-8')
+   return self.reply(200,with_site_background(decorate_navigation(with_mikulas(decorate_winter(decorate(enrich(html,ROOT)))))),'text/html; charset=utf-8')
   if serve_video(self,ROOT):return
   return super().do_GET()
  def do_HEAD(self):
+  if urlsplit(self.path).path==SITE_BG_URL:
+   self.send_response(200);self.send_header('Content-Type','image/webp');self.send_header('Content-Length',str(len(SITE_BG)));self.end_headers();return
   if urlsplit(self.path).path=='/assets/mikulas-focim.mp4' and serve_video(self,SEASONAL_ROOT):return
   if serve_video(self,ROOT):return
   return super().do_HEAD()
